@@ -33,8 +33,8 @@ export default function AddStudentForm({
   function validateFields(mode) {
     const fe = {};
     if (!form.name.trim()) fe.name = 'Full name is required.';
-    if (!form.phone.trim()) fe.phone = 'Phone (WhatsApp) is required.';
-    else if (!PHONE_RE.test(form.phone.trim())) fe.phone = 'Phone must be exactly 10 digits.';
+    if (!form.phone.trim()) fe.phone = "Parent's WhatsApp number is required.";
+    else if (!PHONE_RE.test(form.phone.trim())) fe.phone = 'Must be exactly 10 digits.';
     if (!form.date_of_admission) fe.date_of_admission = 'Date of admission is required.';
     if (mode === 'save') {
       const age = Number(form.age);
@@ -108,7 +108,7 @@ export default function AddStudentForm({
         />
         <FieldError>{fieldErrors.age}</FieldError>
       </Field>
-      <Field label="Phone (WhatsApp) *">
+      <Field label="Parent's WhatsApp number *">
         <input className="input" value={form.phone} onChange={changeField('phone')} onBlur={() => blurField('phone')} placeholder="e.g. 9876543210" inputMode="tel" maxLength={10} />
         <FieldError>{fieldErrors.phone}</FieldError>
       </Field>

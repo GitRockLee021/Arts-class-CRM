@@ -10,7 +10,7 @@ export function shareBase() {
 const PAYMENT_SQL = `
 SELECT fp.*, e.student_id, e.start_date,
        s.name AS student_name, s.phone AS student_phone,
-       s.guardian_name, s.guardian_phone,
+       s.guardian_name,
        c.name AS course_name, c.monthly_fee, c.fee_mode, c.duration_months
 FROM fee_payments fp
 JOIN enrollments e ON e.id = fp.enrollment_id
@@ -84,7 +84,7 @@ export async function paymentReceiptPayload(payment) {
   }
 
   const guardian = payment.guardian_name || '—';
-  const mobile = payment.guardian_phone || payment.student_phone || '—';
+  const mobile = payment.student_phone || '—';
 
   const base = {
     id: payment.id,

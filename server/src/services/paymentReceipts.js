@@ -13,7 +13,7 @@ export async function sendPaymentReceiptForPayment(payment) {
   const r = await paymentReceiptPayload(payment);
   if (!r) return { status: 'error', message: 'Payment not found.', payload: null };
 
-  const phone = payment.guardian_phone || payment.student_phone;
+  const phone = payment.student_phone;
   if (!phone) {
     await run(
       `INSERT INTO reminder_logs (enrollment_id, student_id, amount_due, channel, status, message, error)
@@ -21,10 +21,10 @@ export async function sendPaymentReceiptForPayment(payment) {
       payment.enrollment_id,
       payment.student_id,
       r.amount,
-      `Payment receipt not sent for ${r.studentName} — no parent/student phone.`,
+      `Payment receipt not sent for ${r.studentName} — no parent WhatsApp number.`,
       'No phone number.',
     );
-    return { status: 'error', message: 'No parent or student phone number.', payload: r };
+    return { status: 'error', message: 'No parent WhatsApp number.', payload: r };
   }
 
   const result = await sendReceipt({

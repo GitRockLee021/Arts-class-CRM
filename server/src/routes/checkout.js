@@ -55,7 +55,7 @@ router.post(
 
     if (enrollmentId) {
       const enrollment = await get(
-        `SELECT e.id, s.name AS student_name, s.guardian_name, s.phone, s.guardian_phone, s.email
+        `SELECT e.id, s.name AS student_name, s.guardian_name, s.phone, s.email
          FROM enrollments e
          JOIN students s ON s.id = e.student_id
          WHERE e.id = $1`,

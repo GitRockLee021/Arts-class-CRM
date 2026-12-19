@@ -61,7 +61,7 @@ router.get('/dues', async (req, res, next) => {
         student_id: e.student_id,
         student_name: e.student_name,
         student_phone: e.student_phone,
-        notify_phone: e.guardian_phone || e.student_phone,
+        notify_phone: e.student_phone,
         course_name: e.course_name || null,
         batch_name: e.batch_name || e.batch || null,
         amount_due: overdue.amount,
@@ -87,7 +87,7 @@ async function sendForEnrollment(enrollment) {
     return { enrollment_id: enrollment.id, student_name: enrollment.student_name, status: 'skipped', error: 'No dues.' };
   }
 
-  const notify = enrollment.guardian_phone || enrollment.student_phone;
+  const notify = enrollment.student_phone;
   const payment = await createPaymentLink({
     amount: due,
     customerName: enrollment.student_name,

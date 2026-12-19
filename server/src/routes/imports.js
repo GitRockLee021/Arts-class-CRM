@@ -9,7 +9,7 @@ const router = Router();
 const COLUMNS = [
   { header: 'Full name', key: 'name', width: 24 },
   { header: 'Age', key: 'age', width: 10 },
-  { header: 'Phone (WhatsApp)', key: 'phone', width: 18 },
+  { header: "Parent's WhatsApp number", key: 'phone', width: 24 },
   { header: 'Parent name', key: 'parent', width: 24 },
   { header: 'Course', key: 'course', width: 24 },
 ];
@@ -56,7 +56,7 @@ router.get(
     const info = workbook.addWorksheet('Instructions');
     info.getCell('A1').value = 'How to import students';
     info.getCell('A1').font = { bold: true, size: 12 };
-    info.getCell('A2').value = '1. Fill one student per row. Full name and Phone (WhatsApp) are required, everything else is optional.';
+    info.getCell('A2').value = "1. Fill one student per row. Full name and Parent's WhatsApp number are required, everything else is optional.";
     info.getCell('A3').value = '2. Pick the Course from its dropdown. Leave it blank to save the student as a draft.';
     info.getCell('A4').value = '3. Save this file (Excel or CSV) and upload it via the Import button on the Students page.';
     info.getCell('A5').value = 'The course dropdown always reflects your current Courses list — download a fresh copy if you added courses.';

@@ -10,11 +10,11 @@ function studentBody(body) {
   const ageNum = Number(body.age);
   return {
     name: String(body.name || '').trim(),
+    // Single contact number: parent's WhatsApp number.
     phone: String(body.phone || '').trim(),
     age: Number.isInteger(ageNum) && ageNum >= 3 && ageNum <= 120 ? ageNum : null,
     email: String(body.email || '').trim() || null,
     guardian_name: String(body.guardian_name || '').trim() || null,
-    guardian_phone: String(body.guardian_phone || '').trim() || null,
     address: String(body.address || '').trim() || null,
     date_of_birth: body.date_of_birth || null,
     date_of_admission: body.date_of_admission || null,
@@ -25,10 +25,7 @@ function studentBody(body) {
 
 function validateContact(b) {
   if (!/^\d{10}$/.test(b.phone || '')) {
-    return 'Phone must be exactly 10 digits.';
-  }
-  if (b.guardian_phone && !/^\d{10}$/.test(b.guardian_phone)) {
-    return 'Parent phone must be exactly 10 digits.';
+    return "Parent's WhatsApp number must be exactly 10 digits.";
   }
   if (!isEmailOrEmpty(b.email)) {
     return 'Email is not a valid address.';
@@ -132,14 +129,13 @@ router.post(
       return res.status(400).json({ error: contactError });
     }
     const { lastInsertRowid } = await run(
-      `INSERT INTO students (name, phone, email, age, guardian_name, guardian_phone, address, date_of_birth, date_of_admission, notes, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      `INSERT INTO students (name, phone, email, age, guardian_name, address, date_of_birth, date_of_admission, notes, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       b.name,
       b.phone,
       b.email,
       b.age,
       b.guardian_name,
-      b.guardian_phone,
       b.address,
       b.date_of_birth,
       b.date_of_admission,
@@ -221,14 +217,13 @@ router.put(
       return res.status(400).json({ error: contactError });
     }
     await run(
-      `UPDATE students SET name=$1, phone=$2, email=$3, age=$4, guardian_name=$5, guardian_phone=$6, address=$7,
-              date_of_birth=$8, date_of_admission=$9, notes=$10, status=$11 WHERE id=$12`,
+      `UPDATE students SET name=$1, phone=$2, email=$3, age=$4, guardian_name=$5, address=$6,
+              date_of_birth=$7, date_of_admission=$8, notes=$9, status=$10 WHERE id=$11`,
       b.name,
       b.phone,
       b.email,
       b.age,
       b.guardian_name,
-      b.guardian_phone,
       b.address,
       b.date_of_birth,
       b.date_of_admission,
@@ -248,7 +243,6 @@ router.put(
     track('email', existing.email, b.email);
     track('age', existing.age, b.age);
     track('parent name', existing.guardian_name, b.guardian_name);
-    track('parent phone', existing.guardian_phone, b.guardian_phone);
     track('address', existing.address, b.address);
     track('date_of_admission', existing.date_of_admission, b.date_of_admission);
     track('status', existing.status, b.status);

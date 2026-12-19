@@ -198,15 +198,14 @@ async function main() {
     const n = i + 1;
     const { lastInsertRowid: studentId } = await run(
       `INSERT INTO students
-         (name, phone, email, age, guardian_name, guardian_phone, address, date_of_birth,
+         (name, phone, email, age, guardian_name, address, date_of_birth,
           date_of_admission, status, demo_run)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'active',$10)`,
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'active',$9)`,
       s.name,
-      studentPhone(n),
+      guardianPhone(n),
       emailFor(s.name),
       s.age,
       s.guardian,
-      guardianPhone(n),
       s.city,
       birthDate(s.age),
       START_DATE,

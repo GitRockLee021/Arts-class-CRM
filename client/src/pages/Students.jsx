@@ -19,7 +19,7 @@ function initials(name) {
 }
 
 function exportCsv(rows) {
-  const head = ['Name', 'Phone', 'Current course', 'Outstanding due', 'Status'];
+  const head = ['Name', "Parent's WhatsApp number", 'Current course', 'Outstanding due', 'Status'];
   const lines = rows.map((s) =>
     [s.name, s.phone, s.current_course, s.total_due, s.status]
       .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
@@ -163,7 +163,6 @@ export default function Students() {
       phone: form.phone,
       email: form.email,
       guardian_name: form.guardian_name,
-      guardian_phone: form.guardian_phone,
       address: form.address,
       notes: form.notes,
       date_of_admission: form.date_of_admission,
@@ -308,7 +307,7 @@ toast('Student added and enrolled.');
                       <tr>
                         <th>ID</th>
                         <th>Student</th>
-                        <th>Phone</th>
+                        <th>Parent WhatsApp</th>
                         <th>Current course</th>
                         <th>Outstanding due</th>
                         <th>Status</th>
@@ -324,7 +323,7 @@ toast('Student added and enrolled.');
                               <strong>{s.name}</strong>
                             </div>
                           </td>
-                          <td data-label="Phone">{s.phone}</td>
+                          <td data-label="Parent WhatsApp">{s.phone}</td>
                           <td data-label="Current course">{s.current_course || <span className="muted">—</span>}</td>
                           <td data-label="Outstanding due">
                             {s.total_due > 0 ? (

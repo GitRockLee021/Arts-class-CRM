@@ -215,7 +215,6 @@ export default function StudentDetail() {
       guardian_name: form.guardian_name,
       date_of_admission: form.date_of_admission,
       email: student.email,
-      guardian_phone: student.guardian_phone,
       address: student.address,
       notes: student.notes,
       status: student.status,
@@ -368,12 +367,11 @@ export default function StudentDetail() {
                 Age {student.age || '—'}
                 {student.date_of_birth ? <span className="muted"> (Born {fmtDate(student.date_of_birth)})</span> : null}
               </span>
-              {(student.guardian_name || student.guardian_phone) && (
+              {student.guardian_name && (
                 <>
                   <span className="sv-meta-sep">•</span>
                   <span className="sv-meta-item">
-                    Parent: <strong>{student.guardian_name || '—'}</strong>
-                    {student.guardian_phone ? ` (${student.guardian_phone})` : ''}
+                    Parent: <strong>{student.guardian_name}</strong>
                   </span>
                 </>
               )}
@@ -585,7 +583,7 @@ export default function StudentDetail() {
         </div>
         <div className="sv-info-grid">
           <div className="sv-kv">
-            <p className="sv-kv-label">Phone &amp; WhatsApp</p>
+            <p className="sv-kv-label">Parent's WhatsApp number</p>
             <div className="sv-kv-row">
               <span className="sv-kv-val">+91 {student.phone}</span>
             </div>

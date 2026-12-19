@@ -141,7 +141,7 @@ router.delete(
 async function buildCert(enrollmentId) {
   const enrollment = await get(
     `SELECT e.*, s.name AS student_name, s.phone AS student_phone,
-            s.guardian_name, s.guardian_phone,
+            s.guardian_name,
             c.name AS course_name
      FROM enrollments e
      JOIN students s ON s.id = e.student_id
@@ -179,7 +179,7 @@ router.get('/:id/certificate', requireIntId, async (req, res) => {
     const data = await buildCert(req.params.id);
     if (!data) return res.status(404).json({ error: 'Enrollment not found.' });
     const { enrollment, fromCourse, toCourse, certNumber, cert } = data;
-    const phone = enrollment.guardian_phone || enrollment.student_phone;
+    const phone = enrollment.student_phone;
     res.json({
       ok: true,
       image: `data:image/png;base64,${cert.buffer.toString('base64')}`,
@@ -203,10 +203,10 @@ router.post('/:id/certificate', requireIntId, async (req, res) => {
     if (!data) return res.status(404).json({ error: 'Enrollment not found.' });
     const { enrollment, fromCourse, toCourse, certNumber, cert } = data;
 
-    const phone = enrollment.guardian_phone || enrollment.student_phone;
+    const phone = enrollment.student_phone;
     const to = normalizeNumber(phone);
     if (!to) {
-      return res.status(400).json({ error: `No valid parent/student phone for this enrollment (${phone || 'none'}).` });
+      return res.status(400).json({ error: `No valid parent WhatsApp number for this enrollment (${phone || 'none'}).` });
     }
 
     const caption = `${enrollment.student_name} has completed a level at ${process.env.CERT_BRAND || 'Pravaha Art Space'} — certificate ${certNumber}.`;
