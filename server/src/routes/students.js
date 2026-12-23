@@ -37,6 +37,7 @@ router.get(
   '/',
   ah(async (req, res) => {
     const { search, status } = req.query;
+    const dueOnly = req.query.due === '1' || req.query.due === 'true';
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const pageSize = Math.max(1, parseInt(req.query.pageSize, 10) || 10);
     const conds = [];
@@ -64,8 +65,14 @@ router.get(
     const totalRow = await get(`SELECT COUNT(*)::int AS n FROM students s ${where}`, ...params);
     const total = totalRow.n;
 
-    const students = await query(
-      `SELECT s.*,
+    const dueByStudent = {};
+    for (const e of await fetchEnrollments({ student_status: 'active' })) {
+      dueByStudent[e.student_id] = (dueByStudent[e.student_id] || 0) + (e.fee?.due || 0);
+    }
+    const dueCount = Object.values(dueByStudent).filter((d) => d > 0).length;
+    const dueTotal = Object.values(dueByStudent).reduce((sum, d) => sum + (d > 0 ? d : 0), 0);
+
+    const studentSql = `SELECT s.*,
               (SELECT string_agg(c.name, ', ')
                  FROM enrollments e
                  LEFT JOIN courses c ON c.id = e.course_id
@@ -75,19 +82,22 @@ router.get(
                 WHERE fp.fee_type = 'tuition') AS total_paid
        FROM students s
        ${where}
-       ORDER BY s.created_at DESC, s.id DESC
-       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      ...params,
-      pageSize,
-      (page - 1) * pageSize,
-    );
+       ORDER BY s.created_at DESC, s.id DESC`;
 
-    const dueByStudent = {};
-    for (const e of await fetchEnrollments({ student_status: 'active' })) {
-      dueByStudent[e.student_id] = (dueByStudent[e.student_id] || 0) + (e.fee?.due || 0);
+    let rows;
+    let shownTotal = total;
+    let safePage = page;
+    if (dueOnly) {
+      rows = (await query(studentSql, ...params))
+        .map((s) => ({ ...s, total_due: dueByStudent[s.id] || 0 }))
+        .filter((s) => s.total_due > 0);
+      shownTotal = rows.length;
+      safePage = Math.min(page, Math.max(1, Math.ceil(shownTotal / pageSize)));
+      rows = rows.slice((safePage - 1) * pageSize, safePage * pageSize);
+    } else {
+      rows = (await query(`${studentSql} LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, ...params, pageSize, (page - 1) * pageSize))
+        .map((s) => ({ ...s, total_due: dueByStudent[s.id] || 0 }));
     }
-    const dueCount = Object.values(dueByStudent).filter((d) => d > 0).length;
-    const dueTotal = Object.values(dueByStudent).reduce((sum, d) => sum + (d > 0 ? d : 0), 0);
 
     const overall = await get(
       `SELECT COUNT(*)::int AS total,
@@ -104,11 +114,11 @@ router.get(
     };
 
     res.json({
-      students: students.map((s) => ({ ...s, total_due: dueByStudent[s.id] || 0 })),
-      total,
-      page,
+      students: rows,
+      total: shownTotal,
+      page: safePage,
       pageSize,
-      pages: Math.max(1, Math.ceil(total / pageSize)),
+      pages: Math.max(1, Math.ceil(shownTotal / pageSize)),
       counts,
     });
   }),

@@ -82,12 +82,25 @@ export default function Students() {
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [counts, setCounts] = useState(null);
-  const PAGE_SIZE = 10;
+  const PAGE_SIZES = [10, 20, 50, 100];
 
   const parsedPage = Number.parseInt(searchParams.get('page'), 10);
   const page = Number.isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage;
+  const parsedSize = Number.parseInt(searchParams.get('pageSize'), 10);
+  const pageSize = PAGE_SIZES.includes(parsedSize) ? parsedSize : 10;
   const search = searchParams.get('search') || '';
   const course = searchParams.get('course') || '';
+  const status = searchParams.get('status') || '';
+  const dueOnly = searchParams.get('due') === '1';
+  const view = dueOnly ? 'due' : status;
+
+  function selectView(next) {
+    updateParams({
+      page: 1,
+      status: next === 'active' || next === 'inactive' ? next : '',
+      due: next === 'due' ? '1' : '',
+    });
+  }
 
   function updateParams(next) {
     const p = new URLSearchParams(searchParams);
@@ -98,10 +111,12 @@ export default function Students() {
     setSearchParams(p);
   }
 
-  function load(p, q, c) {
-    const params = new URLSearchParams({ page: p, pageSize: PAGE_SIZE });
+  function load(p, q, c, ps = pageSize, st = status, du = dueOnly) {
+    const params = new URLSearchParams({ page: p, pageSize: ps });
     if (q) params.set('search', q);
     if (c) params.set('course', c);
+    if (st) params.set('status', st);
+    if (du) params.set('due', '1');
     api
       .get(`/students?${params}`)
       .then((res) => {
@@ -124,9 +139,9 @@ export default function Students() {
   }, []);
 
   useEffect(() => {
-    const t = setTimeout(() => load(page, search, course), 300);
+    const t = setTimeout(() => load(page, search, course, pageSize, status, dueOnly), 300);
     return () => clearTimeout(t);
-  }, [page, search, course]);
+  }, [page, search, course, pageSize, status, dueOnly]);
 
   async function exportAll() {
     try {
@@ -228,31 +243,51 @@ toast('Student added and enrolled.');
       ) : (
         <>
           <div className="stats tiles">
-            <div className="tile tile-dark">
+            <button
+              type="button"
+              className={`tile tile-dark${view === '' ? ' tile-selected' : ''}`}
+              onClick={() => selectView('')}
+              title="Show all students"
+            >
               <div className="deco" />
               <span className="label">Total students</span>
               <div className="amount">{counts.total}</div>
               <div className="cap">
                 <span>all time</span>
               </div>
-            </div>
-            <div className="tile tile-green">
+            </button>
+            <button
+              type="button"
+              className={`tile tile-green${view === 'active' ? ' tile-selected' : ''}`}
+              onClick={() => selectView(view === 'active' ? '' : 'active')}
+              title="Show active students"
+            >
               <div className="deco" />
               <span className="label">Active</span>
               <div className="amount">{counts.active}</div>
               <div className="cap">
                 <span>{Math.round((counts.active / (counts.total || 1)) * 100)}% of total</span>
               </div>
-            </div>
-            <div className="tile tile-gray">
+            </button>
+            <button
+              type="button"
+              className={`tile tile-gray${view === 'inactive' ? ' tile-selected' : ''}`}
+              onClick={() => selectView(view === 'inactive' ? '' : 'inactive')}
+              title="Show inactive students"
+            >
               <div className="deco" />
               <span className="label">Inactive</span>
               <div className="amount">{counts.inactive}</div>
               <div className="cap">
                 <span>{Math.round((counts.inactive / (counts.total || 1)) * 100)}% of total</span>
               </div>
-            </div>
-            <div className="tile tile-bad">
+            </button>
+            <button
+              type="button"
+              className={`tile tile-bad${view === 'due' ? ' tile-selected' : ''}`}
+              onClick={() => selectView(view === 'due' ? '' : 'due')}
+              title="Show students with outstanding dues"
+            >
               <div className="deco" />
               <span className="label">Outstanding due</span>
               <div className="amount">
@@ -264,7 +299,7 @@ toast('Student added and enrolled.');
                   {counts.dueCount} student{counts.dueCount === 1 ? '' : 's'} with dues
                 </span>
               </div>
-            </div>
+            </button>
           </div>
 
           <div className="searchbar">
@@ -274,6 +309,22 @@ toast('Student added and enrolled.');
               value={search}
               onChange={(e) => updateParams({ page: 1, search: e.target.value })}
             />
+            <label className="page-size-wrap">
+              Show
+              <select
+                className="input page-size"
+                value={String(pageSize)}
+                onChange={(e) => updateParams({ page: 1, pageSize: e.target.value })}
+                aria-label="Students per page"
+              >
+                {PAGE_SIZES.map((n) => (
+                  <option key={n} value={String(n)}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+              per page
+            </label>
           </div>
 
           <div className="filter-chips">
@@ -293,10 +344,16 @@ toast('Student added and enrolled.');
 
           {students.length === 0 ? (
             <EmptyState>
-              No students found.
-              <button className="btn btn-primary" onClick={() => setShowForm(true)}>
-                Add your first student
-              </button>
+              {view ? 'No students match this view.' : 'No students found.'}
+              {view ? (
+                <button className="btn" onClick={() => selectView('')}>
+                  Clear filter
+                </button>
+              ) : (
+                <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+                  Add your first student
+                </button>
+              )}
             </EmptyState>
           ) : (
             <>
@@ -343,45 +400,45 @@ toast('Student added and enrolled.');
               </div>
 
               <div className="pagination">
-                  <span className="muted">
-                    {total === 0
-                      ? 'No students yet'
-                      : `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(total, page * PAGE_SIZE)} of ${total}`}
-                  </span>
-                  <div className="pagination-pages">
-                    <button
-                      className="btn page-btn"
-                      disabled={page <= 1}
-                      onClick={() => goPage(page - 1)}
-                      aria-label="Previous page"
-                    >
-                      ‹
-                    </button>
-                    {pageWindow(page, pages).map((item, i) =>
-                      item === '…' ? (
-                        <span key={`e${i}`} className="page-ellipsis">
-                          …
-                        </span>
-                      ) : (
-                        <button
-                          key={i}
-                          className={`btn page-btn${item === page ? ' page-btn-active' : ''}`}
-                          onClick={() => goPage(item)}
-                        >
-                          {item}
-                        </button>
-                      ),
-                    )}
-                    <button
-                      className="btn page-btn"
-                      disabled={page >= pages}
-                      onClick={() => goPage(page + 1)}
-                      aria-label="Next page"
-                    >
-                      ›
-                    </button>
-                  </div>
+                <span className="muted">
+                  {total === 0
+                    ? 'No students yet'
+                    : `Showing ${(page - 1) * pageSize + 1}–${Math.min(total, page * pageSize)} of ${total}`}
+                </span>
+                <div className="pagination-pages">
+                  <button
+                    className="btn page-btn"
+                    disabled={page <= 1}
+                    onClick={() => goPage(page - 1)}
+                    aria-label="Previous page"
+                  >
+                    ‹
+                  </button>
+                  {pageWindow(page, pages).map((item, i) =>
+                    item === '…' ? (
+                      <span key={`e${i}`} className="page-ellipsis">
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={i}
+                        className={`btn page-btn${item === page ? ' page-btn-active' : ''}`}
+                        onClick={() => goPage(item)}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
+                  <button
+                    className="btn page-btn"
+                    disabled={page >= pages}
+                    onClick={() => goPage(page + 1)}
+                    aria-label="Next page"
+                  >
+                    ›
+                  </button>
                 </div>
+              </div>
             </>
           )}
         </>
@@ -417,7 +474,7 @@ toast('Student added and enrolled.');
             setAdmissionEnroll(null);
             setShowForm(true);
           }}
-          onSaved={() => load(page, search, course)}
+          onSaved={() => load(page, search, course, pageSize, status, dueOnly)}
         />
       )}
 

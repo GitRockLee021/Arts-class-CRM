@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap');
 
 :root {
   --bg: #f7f4fa;
@@ -309,8 +309,19 @@ img.brand-mark {
 }
 
 .searchbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   margin: 0 0 18px;
-  max-width: 460px;
+}
+
+.searchbar > input.input {
+  flex: 0 1 460px;
+}
+
+.searchbar > .page-size-wrap {
+  margin-left: auto;
 }
 
 .filter-chips {
@@ -559,6 +570,22 @@ img.brand-mark {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.page-size-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.page-size {
+  width: auto;
+  min-width: 66px;
+  padding: 5px 8px;
+  font-size: 13px;
 }
 
 .pagination-pages {
@@ -1755,6 +1782,26 @@ tr.clickable:hover {
   position: relative;
   overflow: hidden;
 }
+button.tile {
+  border: 0;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  width: 100%;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+button.tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(80, 70, 90, 0.22);
+}
+button.tile:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+button.tile.tile-selected {
+  outline: 3px solid rgba(255, 255, 255, 0.9);
+  outline-offset: -3px;
+}
 .tile .deco {
   position: absolute;
   right: -20px;
@@ -2024,5 +2071,3 @@ tr.clickable:hover {
   .pick-grid { grid-template-columns: 1fr; }
   .stats { grid-template-columns: 1fr; }
 }
-
-
