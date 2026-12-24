@@ -1560,7 +1560,10 @@ tr.clickable:hover {
 .sv-log-date { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; padding-top: 3px; }
 
 /* danger zone */
-.sv-danger { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 0 2px; }
+.sv-danger { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; padding: 0 2px; }
+.sv-danger-item { display: flex; align-items: flex-start; gap: 10px; min-width: min(100%, 320px); flex: 1 1 320px; }
+.sv-danger-item .btn { flex-shrink: 0; }
+.sv-danger-item .sv-muted-sm { margin: 2px 0 0; max-width: 420px; }
 .sv-btn-danger { color: var(--bad); border-color: var(--bad-soft); background: var(--surface); }
 .sv-btn-danger:hover { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 

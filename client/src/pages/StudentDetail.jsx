@@ -8,6 +8,7 @@ import AddStudentForm from '../components/AddStudentForm.jsx';
 import EnrollmentForm from '../components/EnrollmentForm.jsx';
 import PaymentForm from '../components/PaymentForm.jsx';
 import AdmissionCollect from '../components/AdmissionCollect.jsx';
+import AttendanceSection from '../components/AttendanceSection.jsx';
 import { useToast } from '../components/Toast.jsx';
 
 function initials(name) {
@@ -169,12 +170,17 @@ export default function StudentDetail() {
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [certBusy, setCertBusy] = useState(false);
   const [certPreview, setCertPreview] = useState(null);
+  const [attendance, setAttendance] = useState(null);
 
   function load() {
     api.get(`/students/${id}`).then(setStudent).catch(() => {
       toast('Student not found', 'error');
       navigate('/students');
     });
+    api
+      .get(`/students/${id}/attendance`)
+      .then((data) => setAttendance(data.attendance || []))
+      .catch(() => setAttendance([]));
   }
   useEffect(load, [id]);
 
@@ -746,31 +752,35 @@ export default function StudentDetail() {
       </div>
 
       <div className="sv-danger">
-        {student.status === 'inactive' ? (
-          <button className="btn btn-sm btn-primary" onClick={() => setRestoreOpen(true)}>
-            Restore to active
-          </button>
-        ) : (
+        <div className="sv-danger-item">
+          {student.status === 'inactive' ? (
+            <button className="btn btn-sm btn-primary" onClick={() => setRestoreOpen(true)}>
+              Restore to active
+            </button>
+          ) : (
+            <Confirm
+              confirmLabel="Archive"
+              message={`Archive ${student.name}? They'll be marked as inactive. Payments, attendance and history are all kept, and they can be restored later.`}
+              onConfirm={archiveStudent}
+            >
+              Archive student
+            </Confirm>
+          )}
+          <span className="sv-muted-sm">
+            {student.status === 'inactive'
+              ? 'Marks this student as active again. Pick their course, batch and start date to re-enroll.'
+              : 'Marks this student as inactive. All history is kept and they can be restored later.'}
+          </span>
+        </div>
+        <div className="sv-danger-item">
           <Confirm
-            confirmLabel="Archive"
-            message={`Archive ${student.name}? They'll be marked as inactive. Payments, attendance and history are all kept, and they can be restored later.`}
-            onConfirm={archiveStudent}
+            message="Permanently delete this student and all related records? This cannot be undone."
+            onConfirm={deleteStudent}
           >
-            Archive student
+            Delete student
           </Confirm>
-        )}
-        <span className="sv-muted-sm">
-          {student.status === 'inactive'
-            ? 'Marks this student as active again. Pick their course, batch and start date to re-enroll.'
-            : 'Marks this student as inactive. All history is kept and they can be restored later.'}
-        </span>
-        <Confirm
-          message="Permanently delete this student and all related records? This cannot be undone."
-          onConfirm={deleteStudent}
-        >
-          Delete student
-        </Confirm>
-        <span className="sv-muted-sm">This permanently deletes the student and all related records.</span>
+          <span className="sv-muted-sm">This permanently deletes the student and all related records.</span>
+        </div>
       </div>
 
       {editOpen && (
